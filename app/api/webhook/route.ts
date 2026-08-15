@@ -26,7 +26,7 @@ export async function POST(request: Request) {
   if (!headerSig) {
     return NextResponse.json(
       { error: "Missing X-Razorpay-Signature header" },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
     console.error("Webhook signature verification error:", err);
     return NextResponse.json(
       { error: "Webhook secret not configured" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 
@@ -54,7 +54,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const eventId = extractEventId(payload);
+  // rawBody is passed so a shapeless event falls back to a body fingerprint
+  // instead of the shared literal "unknown" key (which silently dropped every
+  // event type outside payment/order/subscription/refund).
+  const eventId = extractEventId(payload, rawBody);
   const eventType = (payload.event as string | undefined) ?? "unknown";
 
   const claimed = await claimEvent(`event:${eventId}`);

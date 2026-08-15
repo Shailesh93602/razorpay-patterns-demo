@@ -25,7 +25,7 @@ const url = process.env.WEBHOOK_URL ?? "http://localhost:3000/api/webhook";
 
 if (!secret) {
   console.error(
-    "RAZORPAY_WEBHOOK_SECRET is required. Check .env.example for how to get one."
+    "RAZORPAY_WEBHOOK_SECRET is required. Check .env.example for how to get one.",
   );
   process.exit(1);
 }
@@ -57,7 +57,10 @@ function buildEvent(paymentId) {
 
 async function fire(paymentId, label) {
   const body = JSON.stringify(buildEvent(paymentId));
-  const signature = crypto.createHmac("sha256", secret).update(body).digest("hex");
+  const signature = crypto
+    .createHmac("sha256", secret)
+    .update(body)
+    .digest("hex");
   const res = await fetch(url, {
     method: "POST",
     headers: {

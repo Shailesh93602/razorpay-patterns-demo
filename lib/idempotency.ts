@@ -53,7 +53,7 @@ export const IDEMPOTENCY_TTL_SECONDS = 24 * 60 * 60;
 
 export async function claimEvent(
   key: string,
-  ttlSeconds: number = IDEMPOTENCY_TTL_SECONDS
+  ttlSeconds: number = IDEMPOTENCY_TTL_SECONDS,
 ): Promise<boolean> {
   const fullKey = `razorpay:${key}`;
   const client = getRedis();

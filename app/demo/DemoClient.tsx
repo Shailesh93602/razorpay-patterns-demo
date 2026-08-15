@@ -39,7 +39,11 @@ function loadCheckoutScript(): Promise<boolean> {
   });
 }
 
-export default function DemoClient({ razorpayKeyId }: { razorpayKeyId: string }) {
+export default function DemoClient({
+  razorpayKeyId,
+}: {
+  razorpayKeyId: string;
+}) {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [amountRupees, setAmountRupees] = useState(1);
 
@@ -136,7 +140,9 @@ export default function DemoClient({ razorpayKeyId }: { razorpayKeyId: string })
       });
 
       razorpay.on("payment.failed", (response: unknown) => {
-        const r = response as { error?: { description?: string; code?: string } };
+        const r = response as {
+          error?: { description?: string; code?: string };
+        };
         setStatus({
           kind: "error",
           message: `payment failed: ${r.error?.code ?? "unknown"} — ${r.error?.description ?? ""}`,
@@ -170,8 +176,8 @@ export default function DemoClient({ razorpayKeyId }: { razorpayKeyId: string })
             marginTop: 0,
           }}
         >
-          NEXT_PUBLIC_RAZORPAY_KEY_ID env var is missing — demo won&apos;t
-          work until it&apos;s set on Vercel (and KEY_SECRET on the server).
+          NEXT_PUBLIC_RAZORPAY_KEY_ID env var is missing — demo won&apos;t work
+          until it&apos;s set on Vercel (and KEY_SECRET on the server).
         </p>
       )}
 

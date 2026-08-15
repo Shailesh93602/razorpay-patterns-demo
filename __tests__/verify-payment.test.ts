@@ -12,7 +12,7 @@ import crypto from "node:crypto";
 function computeSignature(
   orderId: string,
   paymentId: string,
-  keySecret: string
+  keySecret: string,
 ): string {
   return crypto
     .createHmac("sha256", keySecret)
@@ -24,7 +24,7 @@ function verifySignature(
   orderId: string,
   paymentId: string,
   signature: string,
-  keySecret: string
+  keySecret: string,
 ): boolean {
   const expected = computeSignature(orderId, paymentId, keySecret);
   const a = Buffer.from(expected);
@@ -40,33 +40,45 @@ describe("Razorpay Standard Checkout signature verification", () => {
   const goodSignature = computeSignature(orderId, paymentId, keySecret);
 
   it("accepts the genuine signature computed from order_id|payment_id", () => {
-    expect(verifySignature(orderId, paymentId, goodSignature, keySecret)).toBe(true);
+    expect(verifySignature(orderId, paymentId, goodSignature, keySecret)).toBe(
+      true,
+    );
   });
 
   it("rejects a tampered signature", () => {
     const tampered = goodSignature.slice(0, -1) + "0";
-    expect(verifySignature(orderId, paymentId, tampered, keySecret)).toBe(false);
+    expect(verifySignature(orderId, paymentId, tampered, keySecret)).toBe(
+      false,
+    );
   });
 
   it("rejects when the order_id was tampered with (replay on a different order)", () => {
     expect(
-      verifySignature("order_OTHER", paymentId, goodSignature, keySecret)
+      verifySignature("order_OTHER", paymentId, goodSignature, keySecret),
     ).toBe(false);
   });
 
   it("rejects when the payment_id was tampered with", () => {
     expect(
-      verifySignature(orderId, "pay_OTHER", goodSignature, keySecret)
+      verifySignature(orderId, "pay_OTHER", goodSignature, keySecret),
     ).toBe(false);
   });
 
   it("rejects a signature computed with a wrong secret", () => {
-    const wrongSecret = computeSignature(orderId, paymentId, "different_secret");
-    expect(verifySignature(orderId, paymentId, wrongSecret, keySecret)).toBe(false);
+    const wrongSecret = computeSignature(
+      orderId,
+      paymentId,
+      "different_secret",
+    );
+    expect(verifySignature(orderId, paymentId, wrongSecret, keySecret)).toBe(
+      false,
+    );
   });
 
   it("rejects when signature length differs (prevents timing-compare crash)", () => {
-    expect(verifySignature(orderId, paymentId, "too_short", keySecret)).toBe(false);
+    expect(verifySignature(orderId, paymentId, "too_short", keySecret)).toBe(
+      false,
+    );
   });
 
   it("handles empty signature safely", () => {
@@ -78,6 +90,8 @@ describe("Razorpay Standard Checkout signature verification", () => {
       .createHmac("sha256", keySecret)
       .update(`${orderId}${paymentId}`) // missing "|"
       .digest("hex");
-    expect(verifySignature(orderId, paymentId, wrongFormat, keySecret)).toBe(false);
+    expect(verifySignature(orderId, paymentId, wrongFormat, keySecret)).toBe(
+      false,
+    );
   });
 });

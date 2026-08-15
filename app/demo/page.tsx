@@ -69,8 +69,8 @@ OTP           1111 (shown in the modal — NOT a real SMS)`}</pre>
 
         <h3 style={{ marginTop: "1.5rem", fontSize: "1rem" }}>UPI tab</h3>
         <p style={{ fontSize: 14, opacity: 0.85 }}>
-          <strong>Type</strong> one of these into the UPI ID field
-          (don&apos;t scan):
+          <strong>Type</strong> one of these into the UPI ID field (don&apos;t
+          scan):
         </p>
         <pre
           style={{
@@ -113,16 +113,19 @@ failure@razorpay   → payment.failed`}</pre>
           </li>
           <li>
             Frontend opens Razorpay Checkout.js modal with the{" "}
-            <code>order_id</code> + your <code>NEXT_PUBLIC_RAZORPAY_KEY_ID</code>.
+            <code>order_id</code> + your{" "}
+            <code>NEXT_PUBLIC_RAZORPAY_KEY_ID</code>.
           </li>
           <li>
             You complete the test payment. Razorpay calls the Checkout.js{" "}
             <code>handler</code> with <code>razorpay_order_id</code>,{" "}
-            <code>razorpay_payment_id</code>, and <code>razorpay_signature</code>.
+            <code>razorpay_payment_id</code>, and{" "}
+            <code>razorpay_signature</code>.
           </li>
           <li>
-            Frontend forwards those three to <code>POST /api/verify-payment</code>.
-            Backend recomputes HMAC-SHA256(<code>order_id|payment_id</code>,{" "}
+            Frontend forwards those three to{" "}
+            <code>POST /api/verify-payment</code>. Backend recomputes
+            HMAC-SHA256(<code>order_id|payment_id</code>,{" "}
             <code>KEY_SECRET</code>) and constant-time compares. Returns{" "}
             <code>{`{ ok: true, verified: true }`}</code> or 400.
           </li>
