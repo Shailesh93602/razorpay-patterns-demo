@@ -52,7 +52,7 @@ describe("withRetry", () => {
         }
         return "ok";
       },
-      { maxAttempts: 4, baseDelayMs: 1, maxDelayMs: 5 }
+      { maxAttempts: 4, baseDelayMs: 1, maxDelayMs: 5 },
     );
     expect(result).toBe("ok");
     expect(calls).toBe(3);
@@ -68,8 +68,8 @@ describe("withRetry", () => {
           err.statusCode = 400;
           throw err;
         },
-        { maxAttempts: 4, baseDelayMs: 1 }
-      )
+        { maxAttempts: 4, baseDelayMs: 1 },
+      ),
     ).rejects.toThrow("bad request");
     expect(calls).toBe(1);
   });
@@ -80,12 +80,14 @@ describe("withRetry", () => {
       withRetry(
         async () => {
           calls += 1;
-          const err: Error & { statusCode?: number } = new Error(`try ${calls}`);
+          const err: Error & { statusCode?: number } = new Error(
+            `try ${calls}`,
+          );
           err.statusCode = 503;
           throw err;
         },
-        { maxAttempts: 3, baseDelayMs: 1, maxDelayMs: 5 }
-      )
+        { maxAttempts: 3, baseDelayMs: 1, maxDelayMs: 5 },
+      ),
     ).rejects.toThrow("try 3");
     expect(calls).toBe(3);
   });
@@ -102,8 +104,8 @@ describe("withRetry", () => {
           maxAttempts: 4,
           baseDelayMs: 1,
           shouldRetry: () => false,
-        }
-      )
+        },
+      ),
     ).rejects.toThrow("nope");
     expect(calls).toBe(1);
   });

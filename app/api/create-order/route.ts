@@ -48,19 +48,19 @@ export async function POST(request: Request) {
   if (typeof amount !== "number" || !Number.isFinite(amount)) {
     return NextResponse.json(
       { error: "amount is required (integer paise, minimum 100)" },
-      { status: 400 }
+      { status: 400 },
     );
   }
   if (amount < 100) {
     return NextResponse.json(
       { error: "amount must be at least 100 paise (₹1)" },
-      { status: 400 }
+      { status: 400 },
     );
   }
   if (!Number.isInteger(amount)) {
     return NextResponse.json(
       { error: "amount must be an integer (paise). For ₹1 send 100." },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -72,7 +72,7 @@ export async function POST(request: Request) {
         currency,
         receipt,
         notes,
-      })
+      }),
     );
 
     return NextResponse.json({
@@ -123,7 +123,7 @@ export async function POST(request: Request) {
           error:
             "Razorpay authentication failed. Check RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET.",
         },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
@@ -133,13 +133,13 @@ export async function POST(request: Request) {
     if (statusCode && statusCode >= 400 && statusCode < 500) {
       return NextResponse.json(
         { error: message, code },
-        { status: statusCode }
+        { status: statusCode },
       );
     }
 
     return NextResponse.json(
       { error: `Failed to create order: ${message}` },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

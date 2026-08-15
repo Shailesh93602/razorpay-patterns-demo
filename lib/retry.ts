@@ -19,7 +19,9 @@ export interface RetryOptions {
   shouldRetry?: (error: unknown, attempt: number) => boolean;
 }
 
-export const DEFAULT_RETRY_OPTIONS: Required<Omit<RetryOptions, "shouldRetry">> = {
+export const DEFAULT_RETRY_OPTIONS: Required<
+  Omit<RetryOptions, "shouldRetry">
+> = {
   maxAttempts: 4,
   baseDelayMs: 200,
   maxDelayMs: 4000,
@@ -28,8 +30,9 @@ export const DEFAULT_RETRY_OPTIONS: Required<Omit<RetryOptions, "shouldRetry">> 
 
 export function defaultShouldRetry(error: unknown): boolean {
   if (!error || typeof error !== "object") return true; // assume transient
-  const status = (error as { statusCode?: number; status?: number }).statusCode
-    ?? (error as { statusCode?: number; status?: number }).status;
+  const status =
+    (error as { statusCode?: number; status?: number }).statusCode ??
+    (error as { statusCode?: number; status?: number }).status;
 
   // No statusCode → network / connection error → retry.
   if (status === undefined) return true;
@@ -44,7 +47,10 @@ export function defaultShouldRetry(error: unknown): boolean {
   return status >= 500;
 }
 
-function computeDelay(attempt: number, opts: Required<Omit<RetryOptions, "shouldRetry">>): number {
+function computeDelay(
+  attempt: number,
+  opts: Required<Omit<RetryOptions, "shouldRetry">>,
+): number {
   const exp = opts.baseDelayMs * Math.pow(2, attempt);
   const capped = Math.min(exp, opts.maxDelayMs);
   const jitter = capped * opts.jitterRatio * Math.random();
@@ -53,7 +59,7 @@ function computeDelay(attempt: number, opts: Required<Omit<RetryOptions, "should
 
 export async function withRetry<T>(
   fn: () => Promise<T>,
-  options: RetryOptions = {}
+  options: RetryOptions = {},
 ): Promise<T> {
   const opts = { ...DEFAULT_RETRY_OPTIONS, ...options };
   const shouldRetry = options.shouldRetry ?? defaultShouldRetry;

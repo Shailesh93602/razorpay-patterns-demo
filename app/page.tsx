@@ -14,8 +14,8 @@ export default function HomePage(): ReactNode {
         razorpay-patterns-demo
       </h1>
       <p style={{ opacity: 0.75, marginTop: 0 }}>
-        Razorpay webhook idempotency + retry patterns. India-accessible
-        mirror of{" "}
+        Razorpay webhook idempotency + retry patterns. India-accessible mirror
+        of{" "}
         <a
           href="https://github.com/Shailesh93602/stripe-payments-demo"
           style={{ color: "#93c5fd" }}
@@ -46,23 +46,25 @@ export default function HomePage(): ReactNode {
       <ul>
         <li>
           <code>POST /api/webhook</code> — Razorpay async webhook receiver.
-          Verifies the <code>X-Razorpay-Signature</code> header (HMAC-SHA256
-          of the raw body with your webhook secret), then runs a Redis SETNX
-          guard with a 24h TTL on the payment/order/subscription entity ID
-          so duplicate deliveries short-circuit before the handler runs.
-          This is the <em>authoritative</em> billing-state source.
+          Verifies the <code>X-Razorpay-Signature</code> header (HMAC-SHA256 of
+          the raw body with your webhook secret), then runs a Redis SETNX guard
+          with a 24h TTL on the payment/order/subscription entity ID so
+          duplicate deliveries short-circuit before the handler runs. This is
+          the <em>authoritative</em> billing-state source.
         </li>
         <li>
-          <code>POST /api/create-order</code> — Standard-Checkout order
-          creation endpoint. Request:{" "}
-          <code>{`{ amount: paise, currency: "INR", receipt? }`}</code>, response:{" "}
-          <code>{`{ order_id, amount, currency }`}</code>. Exp-backoff retry
-          on 5xx; fails fast on 4xx.
+          <code>POST /api/create-order</code> — Standard-Checkout order creation
+          endpoint. Request:{" "}
+          <code>{`{ amount: paise, currency: "INR", receipt? }`}</code>,
+          response: <code>{`{ order_id, amount, currency }`}</code>. Exp-backoff
+          retry on 5xx; fails fast on 4xx.
         </li>
         <li>
           <code>POST /api/verify-payment</code> — client-callback signature
           verifier. Receives{" "}
-          <code>razorpay_order_id / razorpay_payment_id / razorpay_signature</code>{" "}
+          <code>
+            razorpay_order_id / razorpay_payment_id / razorpay_signature
+          </code>{" "}
           from Checkout.js success handler, recomputes HMAC-SHA256(
           <code>order_id|payment_id</code>, <code>KEY_SECRET</code>),
           constant-time compare. Returns 200 if verified, 400 if tampered.
@@ -93,17 +95,17 @@ export default function HomePage(): ReactNode {
       <h2 style={{ marginTop: "2rem" }}>Why this exists</h2>
       <p>
         Razorpay retries webhooks on non-2xx for up to 24 hours. Without an
-        idempotency guard, every retry would re-fire whatever side-effects
-        the handler does — duplicate database writes, duplicate emails,
-        duplicate grants of paid access. The SETNX guard is a single atomic
-        operation that makes the whole flow exactly-once from the business
-        logic's perspective, even though the transport is at-least-once.
+        idempotency guard, every retry would re-fire whatever side-effects the
+        handler does — duplicate database writes, duplicate emails, duplicate
+        grants of paid access. The SETNX guard is a single atomic operation that
+        makes the whole flow exactly-once from the business logic's perspective,
+        even though the transport is at-least-once.
       </p>
       <p>
         The pattern is identical to Stripe&apos;s: only the signing scheme
-        differs (Razorpay uses straight HMAC-SHA256 of the body; Stripe adds
-        a timestamp and structured <code>Stripe-Signature</code> header).
-        Both demos share <code>lib/idempotency.ts</code> and{" "}
+        differs (Razorpay uses straight HMAC-SHA256 of the body; Stripe adds a
+        timestamp and structured <code>Stripe-Signature</code> header). Both
+        demos share <code>lib/idempotency.ts</code> and{" "}
         <code>lib/retry.ts</code> in spirit — copy once, adapt signature
         verification, done.
       </p>

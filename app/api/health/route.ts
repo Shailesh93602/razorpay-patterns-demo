@@ -21,7 +21,7 @@ export async function GET() {
   if (!url) {
     return NextResponse.json(
       { ok: false, error: "REDIS_URL not configured" },
-      { status: 503 }
+      { status: 503 },
     );
   }
 
@@ -42,9 +42,6 @@ export async function GET() {
     } catch {
       /* swallow */
     }
-    return NextResponse.json(
-      { ok: false, error: message },
-      { status: 503 }
-    );
+    return NextResponse.json({ ok: false, error: message }, { status: 503 });
   }
 }

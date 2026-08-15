@@ -50,7 +50,7 @@ export async function POST(request: Request) {
         error:
           "Missing required fields: razorpay_order_id, razorpay_payment_id, razorpay_signature",
       },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -58,7 +58,7 @@ export async function POST(request: Request) {
   if (!keySecret) {
     return NextResponse.json(
       { error: "RAZORPAY_KEY_SECRET is not configured" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 
@@ -76,7 +76,7 @@ export async function POST(request: Request) {
   if (expectedBuf.length !== actualBuf.length) {
     return NextResponse.json(
       { ok: false, error: "Signature length mismatch" },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -84,7 +84,7 @@ export async function POST(request: Request) {
   if (!valid) {
     return NextResponse.json(
       { ok: false, error: "Signature mismatch — payment not verified" },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
